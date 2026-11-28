@@ -1,9 +1,12 @@
 <resources>
     <style name="Theme.TomatoCleaner" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/md_primary</item>
+        <item name="colorPrimary">@color/brand</item>
         <item name="colorOnPrimary">@android:color/white</item>
         <item name="colorPrimaryContainer">@color/md_primary_container</item>
-        <item name="android:statusBarColor">@color/md_primary</item>
-        <item name="android:windowBackground">@color/md_background</item>
+        <item name="android:statusBarColor">@color/brand_light</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/page_bg</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@color/page_bg</item>
     </style>
 </resources>

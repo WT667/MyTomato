@@ -7,10 +7,19 @@
     <string name="target_fanqie_novel">番茄免费小说</string>
     <string name="target_hongguo">红果免费短剧</string>
 
-    <string name="feat_vip">VIP 免听破解</string>
-    <string name="feat_ad_block">去广告 / 弹窗 / 推广页</string>
-    <string name="feat_tab_clean">精简底部 tab（去掉短剧/赚钱/商城）</string>
-    <string name="feat_float_clean">去悬浮球（金币挂件/增长条/发帖球）</string>
+    <string name="feat_vip">VIP 免听</string>
+    <string name="feat_vip_sub">解锁会员音频，跳过付费提示</string>
+    <string name="feat_ad_block">去广告</string>
+    <string name="feat_ad_block_sub">开屏、插屏、推广页一并拦截</string>
+
+    <string name="feat_tab_clean">精简底部 tab</string>
+    <string name="feat_tab_clean_sub">去掉短剧 / 赚钱 / 商城入口</string>
+    <string name="feat_tab_clean_sub_hongguo">底部只保留「首页 / 剧场 / 我的」</string>
+    <string name="feat_float_clean">去悬浮球</string>
+    <string name="feat_float_clean_sub">金币挂件、增长条、发帖球屏蔽</string>
 
     <string name="status_hint">在 LSPosed 中启用本模块并勾选作用域，然后强制停止目标 App 再打开</string>
+    <string name="pkg_listen">com.xs.fm</string>
+    <string name="pkg_novel">com.dragon.read</string>
+    <string name="pkg_hongguo">com.phoenix.read</string>
 </resources>
