@@ -34,6 +34,8 @@ public class XposedEntry implements IXposedHookLoadPackage {
             case "com.phoenix.read":
                 XposedBridge.log(TAG + ": 注入红果免费短剧");
                 new HongguoHook(lpparam).start();
+                new PlayerUiHook(lpparam).start();
+                new PlaybackDefaultsHook(lpparam.classLoader).start();
                 break;
             default:
                 // 其他 App 不做任何事
