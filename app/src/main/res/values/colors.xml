@@ -1,24 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="md_primary">#D32F2F</color>
-    <color name="md_primary_container">#FFEBEE</color>
-    <color name="md_background">#FAFAFA</color>
-    <color name="icon_bg">#FDF0D5</color>
+    <!-- 深色基底 -->
+    <color name="bg">#0E1114</color>
+    <color name="card">#16191E</color>
+    <color name="card_stroke">#23282F</color>
+    <color name="line">#1F242B</color>
+    <color name="soft_btn">#1A241E</color>
 
-    <!-- 界面配色 -->
-    <color name="page_bg">#F5F6F8</color>
-    <color name="card_bg">#FFFFFF</color>
-    <color name="card_stroke">#E9EBEF</color>
-    <color name="text_primary">#1F2329</color>
-    <color name="text_secondary">#6F7885</color>
-    <color name="text_tertiary">#A3ABB6</color>
-    <color name="divider">#F0F1F4</color>
-    <color name="brand">#E5362F</color>
-    <color name="brand_light">#FF7A6B</color>
-    <color name="chip_listen">#FF7043</color>
-    <color name="chip_novel">#F5A524</color>
-    <color name="chip_hongguo">#E5403A</color>
-    <color name="hero_text_sub">#FFDCD8</color>
-    <color name="hint_bg">#EDEFF3</color>
-    <color name="state_ok">#1F8A47</color>
-    <color name="state_warn">#C1442E</color>
+    <!-- 文字 -->
+    <color name="text_primary">#E8EBEF</color>
+    <color name="text_secondary">#9AA3AE</color>
+    <color name="text_tertiary">#6C7683</color>
+
+    <!-- 柔绿（主强调） -->
+    <color name="green">#5CC08A</color>
+    <color name="green_dim">#12211A</color>
+    <color name="green_stroke">#24362B</color>
+    <color name="green_text">#A9E3C3</color>
+
+    <!-- 番茄红（点缀） -->
+    <color name="tomato">#E5534B</color>
+    <color name="tomato_dim">#241716</color>
+    <color name="warn_text">#E9A08F</color>
+
+    <!-- 应用图标底色 -->
+    <color name="chip_novel">#2E231C</color>
+    <color name="chip_listen">#2B221D</color>
+    <color name="chip_hongguo">#2E1D1C</color>
+
+    <!-- 兼容旧引用 -->
+    <color name="page_bg">#0E1114</color>
+    <color name="card_bg">#16191E</color>
+    <color name="hint_bg">#16191E</color>
+    <color name="divider">#1F242B</color>
+    <color name="brand">#E5534B</color>
+    <color name="brand_light">#E5534B</color>
+    <color name="md_primary">#E5534B</color>
+    <color name="md_primary_container">#241716</color>
+    <color name="md_background">#0E1114</color>
+    <color name="icon_bg">#16191E</color>
+    <color name="hero_text_sub">#9AA3AE</color>
+    <color name="state_ok">#5CC08A</color>
+    <color name="state_warn">#E9A08F</color>
 </resources>
