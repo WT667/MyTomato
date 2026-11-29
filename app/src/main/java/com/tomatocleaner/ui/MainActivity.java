@@ -40,11 +40,8 @@ public class MainActivity extends AppCompatActivity {
         ((android.widget.TextView) findViewById(R.id.tv_version))
                 .setText("当前版本 v" + myVersion());
 
-        bindDeviceInfo();
         refreshState();
         checkBridge();
-
-        findViewById(R.id.btn_state_detail).setOnClickListener(v -> showStateDetail());
         findViewById(R.id.btn_check_update).setOnClickListener(v -> checkUpdate());
     }
 
@@ -58,36 +55,6 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------------- 设备信息 -------------------------
 
-    private void bindDeviceInfo() {
-        String model = Build.MODEL;
-        String android = "Android " + Build.VERSION.RELEASE;
-        String arch = Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "未知";
-
-        String ram = "内存不可读取";
-        try {
-            ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
-            ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-            if (am != null) {
-                am.getMemoryInfo(mi);
-                ram = Formatter.formatFileSize(this, mi.totalMem) + " 内存";
-            }
-        } catch (Throwable ignored) {
-        }
-
-        String storage = "存储不可读取";
-        try {
-            StatFs fs = new StatFs(getFilesDir().getAbsolutePath());
-            long total = fs.getTotalBytes();
-            long used = total - fs.getAvailableBytes();
-            int percent = total > 0 ? (int) (used * 100L / total) : 0;
-            storage = Formatter.formatFileSize(this, total) + " 存储 · 已用 " + percent + "%";
-        } catch (Throwable ignored) {
-        }
-
-        ((TextView) findViewById(R.id.tv_device_line)).setText(
-                model + " · " + android + " · " + arch + "\n" + ram + " · " + storage);
-    }
-
     // ---------------- 注入状态 -------------------------
 
     private void refreshState() {
@@ -98,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
         String last = readLastRecord();
         if (last == null) {
             title.setText("尚未检测到注入");
+            sub.setVisibility(android.view.View.VISIBLE);
             sub.setText("在 LSPosed 启用本模块后，重新打开一次目标 App");
             icon.setText("!");
             icon.setTextColor(getColor(R.color.bg));
@@ -121,80 +89,11 @@ public class MainActivity extends AppCompatActivity {
         boolean fresh = time > 0 && System.currentTimeMillis() - time < 10 * 60 * 1000L;
 
         title.setText("模块已启用");
-        sub.setText("你陪着我的时候，我从没有羡慕过任何人");
+        sub.setVisibility(android.view.View.GONE);
         icon.setText("✓");
         icon.setTextColor(getColor(R.color.bg));
         icon.setBackgroundTintList(
                 android.content.res.ColorStateList.valueOf(getColor(R.color.green)));
-    }
-
-    private void showStateDetail() {
-        if (readLastRecord() == null) {
-            new AlertDialog.Builder(this)
-                    .setTitle("模块状态")
-                    .setMessage("未读取到注入记录。\n\n"
-                            + "检查顺序：\n"
-                            + "1. LSPosed 中已启用本模块\n"
-                            + "2. 模块为 API 102 现代模块，作用域已静态声明为三个番茄系 App\n"
-                            + "3. 强制停止目标 App 后重新打开\n"
-                            + "4. 目标 App 版本与 Hook 适配一致")
-                    .setPositiveButton("知道了", null)
-                    .show();
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle("最近的注入记录")
-                .setMessage(recordsText())
-                .setPositiveButton("关闭", null)
-                .show();
-    }
-
-    private String recordsText() {
-        File file = new File(getFilesDir(), "active.log");
-        if (!file.exists()) {
-            return "暂无记录";
-        }
-        List<String> lines = new ArrayList<>();
-        BufferedReader reader = null;
-        try {
-            reader = new BufferedReader(new InputStreamReader(
-                    new FileInputStream(file), "UTF-8"));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) {
-                    continue;
-                }
-                String[] p = line.split("\\|");
-                long t = 0L;
-                if (p.length > 1) {
-                    try {
-                        t = Long.parseLong(p[1]);
-                    } catch (Throwable ignored) {
-                        t = 0L;
-                    }
-                }
-                String clock = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault())
-                        .format(new Date(t == 0L ? System.currentTimeMillis() : t));
-                lines.add(clock + "   " + targetName(p.length > 0 ? p[0] : ""));
-            }
-        } catch (Throwable ignored) {
-            return "记录读取失败";
-        } finally {
-            if (reader != null) {
-                try {
-                    reader.close();
-                } catch (Throwable ignored) {
-                }
-            }
-        }
-        if (lines.isEmpty()) {
-            return "暂无记录";
-        }
-        StringBuilder sb = new StringBuilder();
-        for (int i = lines.size() - 1; i >= 0 && i >= lines.size() - 8; i--) {
-            sb.append(lines.get(i)).append('\n');
-        }
-        return sb.toString().trim();
     }
 
     private String readLastRecord() {

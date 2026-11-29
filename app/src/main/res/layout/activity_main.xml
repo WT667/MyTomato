@@ -114,18 +114,10 @@
                         android:lineSpacingExtra="3dp" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/btn_state_detail"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:text="详情"
-                    android:textColor="@color/accent"
-                    android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 设备信息 -->
+        <!-- 陪伴文案 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -137,14 +129,15 @@
             app:strokeWidth="1dp">
 
             <TextView
-                android:id="@+id/tv_device_line"
+                android:id="@+id/tv_quote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="18dp"
+                android:padding="22dp"
+                android:gravity="center"
                 android:lineSpacingExtra="6dp"
-                android:text="正在读取设备信息"
+                android:text="你陪着我的时候，我从没有羡慕过任何人"
                 android:textColor="@color/text_primary"
-                android:textSize="16sp" />
+                android:textSize="17sp" />
         </com.google.android.material.card.MaterialCardView>
 
         <!-- 番茄系应用 -->
