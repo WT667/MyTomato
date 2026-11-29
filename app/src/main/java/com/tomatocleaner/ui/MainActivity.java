@@ -59,38 +59,33 @@ public class MainActivity extends AppCompatActivity {
     // ---------------- 设备信息 -------------------------
 
     private void bindDeviceInfo() {
-        ((TextView) findViewById(R.id.tv_model)).setText(Build.MODEL);
-        ((TextView) findViewById(R.id.tv_android))
-                .setText(Build.VERSION.RELEASE + " · API " + Build.VERSION.SDK_INT);
-        ((TextView) findViewById(R.id.tv_arch))
-                .setText(Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "未知");
+        String model = Build.MODEL;
+        String android = "Android " + Build.VERSION.RELEASE;
+        String arch = Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "未知";
 
-        String ram = "—";
+        String ram = "内存不可读取";
         try {
             ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
             ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
             if (am != null) {
                 am.getMemoryInfo(mi);
-                ram = Formatter.formatFileSize(this, mi.totalMem);
+                ram = Formatter.formatFileSize(this, mi.totalMem) + " 内存";
             }
         } catch (Throwable ignored) {
-            ram = "不可读取";
         }
-        ((TextView) findViewById(R.id.tv_ram)).setText(ram);
 
+        String storage = "存储不可读取";
         try {
             StatFs fs = new StatFs(getFilesDir().getAbsolutePath());
             long total = fs.getTotalBytes();
-            long free = fs.getAvailableBytes();
-            long used = total - free;
+            long used = total - fs.getAvailableBytes();
             int percent = total > 0 ? (int) (used * 100L / total) : 0;
-            ((TextView) findViewById(R.id.tv_storage)).setText(
-                    Formatter.formatFileSize(this, used) + " / "
-                            + Formatter.formatFileSize(this, total) + " · " + percent + "%");
-            ((ProgressBar) findViewById(R.id.pb_storage)).setProgress(percent);
-        } catch (Throwable t) {
-            ((TextView) findViewById(R.id.tv_storage)).setText("不可读取");
+            storage = Formatter.formatFileSize(this, total) + " 存储 · 已用 " + percent + "%";
+        } catch (Throwable ignored) {
         }
+
+        ((TextView) findViewById(R.id.tv_device_line)).setText(
+                model + " · " + android + " · " + arch + "\n" + ram + " · " + storage);
     }
 
     // ---------------- 注入状态 -------------------------
@@ -125,10 +120,8 @@ public class MainActivity extends AppCompatActivity {
                 .format(new Date(time == 0L ? System.currentTimeMillis() : time));
         boolean fresh = time > 0 && System.currentTimeMillis() - time < 10 * 60 * 1000L;
 
-        title.setText(fresh ? "模块已启用" : "模块已启用（目标 App 未在运行）");
-        sub.setText(fresh
-                ? name + " · " + clock + " 完成注入"
-                : "上次注入 " + name + " · " + clock);
+        title.setText("模块已启用");
+        sub.setText("你陪着我的时候，我从没有羡慕过任何人");
         icon.setText("✓");
         icon.setTextColor(getColor(R.color.bg));
         icon.setBackgroundTintList(
