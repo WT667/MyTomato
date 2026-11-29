@@ -10,8 +10,8 @@ android {
         applicationId "com.tomatocleaner"
         minSdk 26
         targetSdk 34
-        versionCode 17
-        versionName "1.4.0"
+        versionCode 18
+        versionName "1.4.1"
 
         def btFmt = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA)
         btFmt.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Shanghai"))

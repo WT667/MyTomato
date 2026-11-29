@@ -114,6 +114,15 @@
                         android:lineSpacingExtra="3dp" />
                 </LinearLayout>
 
+
+                <TextView
+                    android:id="@+id/btn_author"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="6dp"
+                    android:text="by-梧桐鸭"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="18sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -362,54 +371,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 版本条 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_version"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="14dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_version"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="当前版本"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/tv_update_date"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="更新日期 2026-11-29"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/btn_check_update"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_soft_button"
-                android:paddingTop="9dp"
-                android:paddingBottom="9dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:text="检查更新"
-                android:textColor="@color/accent"
-                android:textSize="12sp" />
-        </LinearLayout>
-
         <!-- 构建时间 -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -459,6 +420,19 @@
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btn_check_update"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_soft_button"
+                    android:paddingTop="9dp"
+                    android:paddingBottom="9dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="检查更新"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

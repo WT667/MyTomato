@@ -25,7 +25,8 @@ import java.io.InputStreamReader;
  */
 public class MainActivity extends AppCompatActivity {
 
-    private static final String RELEASES_URL = "https://github.com/WT667/MyTomato/releases";
+    private static final String REPO_URL = "https://github.com/WT667/MyTomato";
+    private static final String RELEASES_URL = REPO_URL + "/releases";
     private static final String UI_PREFS = "ui";
     private static final String KEY_QUOTE_INDEX = "quote_index";
     /** quotes 数组中「你陪着我的时候，我从没有羡慕过任何人」的位置 */
@@ -38,26 +39,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        ((TextView) findViewById(R.id.tv_version)).setText("当前版本 v" + myVersion());
-
-        String buildTime = BuildConfig.BUILD_TIME;
-        String buildDate = buildTime.length() >= 10 ? buildTime.substring(0, 10) : buildTime;
-        ((TextView) findViewById(R.id.tv_update_date)).setText("更新日期 " + buildDate);
-        ((TextView) findViewById(R.id.tv_build_time)).setText(buildTime);
+        ((TextView) findViewById(R.id.tv_build_time)).setText(BuildConfig.BUILD_TIME);
 
         bindQuote();
         refreshState();
         checkBridge();
         findViewById(R.id.btn_check_update).setOnClickListener(v -> openReleases());
+        findViewById(R.id.btn_author).setOnClickListener(v -> openUrl(REPO_URL));
     }
 
-    private String myVersion() {
-        try {
-            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
-        } catch (Throwable t) {
-            return "1.4.0";
-        }
-    }
 
     // ---------------- 陪伴文案 -------------------------
 
@@ -187,11 +177,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openReleases() {
+        openUrl(RELEASES_URL);
+    }
+
+    private void openUrl(String url) {
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL));
-            startActivity(intent);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Throwable t) {
-            Toast.makeText(this, "没有可用的浏览器，请手动访问 " + RELEASES_URL,
+            Toast.makeText(this, "没有可用的浏览器，请手动访问 " + url,
                     Toast.LENGTH_LONG).show();
         }
     }
