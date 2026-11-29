@@ -12,6 +12,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.tomatocleaner.R;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /**
  * 主控面板：三个目标 App 的功能开关总览。
  *
@@ -57,6 +65,7 @@ public class MainActivity extends AppCompatActivity {
         swHongguoFloat.setOnCheckedChangeListener((b, v) -> save("hongguo_float", v));
 
         checkBridge();
+        refreshActive();
 
         // 状态提示
         TextView tvStatus = findViewById(R.id.tv_status);
@@ -82,6 +91,67 @@ public class MainActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
         } finally {
             if (cursor != null) cursor.close();
+        }
+    }
+
+    /**
+     * 读取注入记录：目标 App 进程启动并完成 Hook 后，会通过 ConfigProvider
+     * 往模块目录写一条 <包名>|<时间戳>，这里把最后一条翻译成人话。
+     */
+    private void refreshActive() {
+        TextView tv = findViewById(R.id.tv_active);
+        File file = new File(getFilesDir(), "active.log");
+        String last = null;
+        if (file.exists()) {
+            BufferedReader reader = null;
+            try {
+                reader = new BufferedReader(new InputStreamReader(
+                        new FileInputStream(file), "UTF-8"));
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (!line.trim().isEmpty()) last = line;
+                }
+            } catch (Throwable ignored) {
+                // 读不到就当没有记录
+            } finally {
+                if (reader != null) {
+                    try { reader.close(); } catch (Throwable ignored) { }
+                }
+            }
+        }
+
+        if (last == null) {
+            tv.setText(R.string.active_unknown);
+            tv.setTextColor(getColor(R.color.state_warn));
+            return;
+        }
+
+        String[] parts = last.split("\\|");
+        String name = targetName(parts.length > 0 ? parts[0] : "");
+        long time = 0L;
+        if (parts.length > 1) {
+            try { time = Long.parseLong(parts[1]); } catch (Throwable ignored) { }
+        }
+        String clock = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+                .format(new Date(time == 0L ? System.currentTimeMillis() : time));
+        boolean fresh = time > 0 && System.currentTimeMillis() - time < 10 * 60 * 1000L;
+
+        tv.setText(fresh
+                ? "已生效 · " + name + " 于 " + clock + " 完成注入"
+                : "上次注入 · " + name + " 于 " + clock + "（目标 App 重启后刷新）");
+        tv.setTextColor(getColor(fresh ? R.color.state_ok : R.color.text_secondary));
+    }
+
+    private String targetName(String pkg) {
+        switch (pkg) {
+            case "com.xs.fm":
+                return "番茄畅听";
+            case "com.dragon.read":
+                return "番茄免费小说";
+            case "com.phoenix.read":
+                return "红果免费短剧";
+            default:
+                return pkg;
         }
     }
 

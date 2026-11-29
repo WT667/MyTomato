@@ -19,4 +19,6 @@
     <color name="chip_hongguo">#E5403A</color>
     <color name="hero_text_sub">#FFDCD8</color>
     <color name="hint_bg">#EDEFF3</color>
+    <color name="state_ok">#1F8A47</color>
+    <color name="state_warn">#C1442E</color>
 </resources>

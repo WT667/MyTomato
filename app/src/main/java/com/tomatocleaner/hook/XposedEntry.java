@@ -1,6 +1,8 @@
 package com.tomatocleaner.hook;
 
+import android.app.AndroidAppHelper;
 import android.app.Application;
+import android.net.Uri;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
@@ -68,6 +70,19 @@ public class XposedEntry implements IXposedHookLoadPackage {
 
             default:
                 break;
+        }
+        reportActive(lpparam.packageName);
+    }
+
+    /** 注入完成后向模块上报，让模块 App 能显示「已生效」 */
+    private void reportActive(String pkg) {
+        try {
+            Application app = AndroidAppHelper.currentApplication();
+            if (app == null) return;
+            app.getContentResolver().call(
+                    Uri.parse("content://com.tomatocleaner.config"), "report", pkg, null);
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": 状态上报失败 " + t);
         }
     }
 }

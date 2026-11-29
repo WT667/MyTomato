@@ -6,6 +6,17 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.Bundle;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 配置读取通道：Hook 进程（目标 App 的进程）通过 ContentResolver 查询本模块的开关状态。
@@ -51,6 +62,52 @@ public class ConfigProvider extends ContentProvider {
     @Override
     public int delete(Uri uri, String selection, String[] selectionArgs) {
         return 0;
+    }
+
+    /**
+     * 状态上报通道：被 Hook 的目标 App 进程启动并完成注入后，调用
+     *   content://com.tomatocleaner.config  method="report"  arg=<包名>
+     * 这里把记录落到模块私有目录的 active.log，主界面读取后直接展示「已生效」。
+     */
+    @Override
+    public Bundle call(String method, String arg, Bundle extras) {
+        Bundle result = new Bundle();
+        if ("report".equals(method) && arg != null) {
+            Context ctx = getContext();
+            if (ctx != null) {
+                appendActive(ctx, arg);
+                result.putBoolean("ok", true);
+            }
+        }
+        return result;
+    }
+
+    private static void appendActive(Context ctx, String pkg) {
+        File file = new File(ctx.getFilesDir(), "active.log");
+        List<String> lines = new ArrayList<>();
+        try {
+            if (file.exists()) {
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(new FileInputStream(file), "UTF-8"));
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    if (!line.trim().isEmpty()) lines.add(line);
+                }
+                reader.close();
+            }
+            lines.add(pkg + "|" + System.currentTimeMillis());
+            while (lines.size() > 8) lines.remove(0);
+
+            BufferedWriter writer = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(file), "UTF-8"));
+            for (String line : lines) {
+                writer.write(line);
+                writer.newLine();
+            }
+            writer.close();
+        } catch (Throwable ignored) {
+            // 上报失败不影响模块本体
+        }
     }
 
     @Override
