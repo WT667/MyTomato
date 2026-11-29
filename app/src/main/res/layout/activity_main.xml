@@ -332,13 +332,12 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <TextView
+                        <ImageView
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/chip_novel"
-                            android:gravity="center"
-                            android:text="📖"
-                            android:textSize="20sp" />
+                            android:contentDescription="番茄免费小说"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_app_novel" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -404,13 +403,12 @@
                         android:orientation="horizontal"
                         android:gravity="center_vertical">
 
-                        <TextView
+                        <ImageView
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/chip_listen"
-                            android:gravity="center"
-                            android:text="🎧"
-                            android:textSize="20sp" />
+                            android:contentDescription="番茄畅听"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_app_listen" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -476,13 +474,12 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/chip_hongguo"
-                        android:gravity="center"
-                        android:text="🎬"
-                        android:textSize="20sp" />
+                        android:contentDescription="红果免费短剧"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_app_hongguo" />
 
                     <LinearLayout
                         android:layout_width="0dp"
