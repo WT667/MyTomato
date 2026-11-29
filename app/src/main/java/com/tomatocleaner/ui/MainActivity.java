@@ -37,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        ((android.widget.TextView) findViewById(R.id.tv_version))
+                .setText("当前版本 v" + myVersion());
 
         bindDeviceInfo();
         refreshState();
@@ -44,6 +46,14 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_state_detail).setOnClickListener(v -> showStateDetail());
         findViewById(R.id.btn_check_update).setOnClickListener(v -> checkUpdate());
+    }
+
+    private String myVersion() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Throwable t) {
+            return "1.3.5";
+        }
     }
 
     // ---------------- 设备信息 -------------------------
@@ -288,10 +298,10 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (remote == null || remote.isEmpty()) {
                     Toast.makeText(this, "检查失败，请确认网络可用", Toast.LENGTH_SHORT).show();
-                } else if (isNewer(remote, "1.3.3")) {
+                } else if (isNewer(remote, myVersion())) {
                     Toast.makeText(this, "发现新版本 " + remote, Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(this, "已是最新版本 v1.3.3", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "已是最新版本 v" + myVersion(), Toast.LENGTH_SHORT).show();
                 }
             });
         }).start();

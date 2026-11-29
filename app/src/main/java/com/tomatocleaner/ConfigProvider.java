@@ -95,6 +95,14 @@ public class ConfigProvider extends ContentProvider {
                 }
                 reader.close();
             }
+            // 同一个包名只保留最新一条，避免多进程反复启动堆出一长串相同记录
+            java.util.Iterator<String> it = lines.iterator();
+            while (it.hasNext()) {
+                String old = it.next();
+                if (old.startsWith(pkg + "|")) {
+                    it.remove();
+                }
+            }
             lines.add(pkg + "|" + System.currentTimeMillis());
             while (lines.size() > 8) lines.remove(0);
 

@@ -88,16 +88,57 @@ public class XposedEntry extends XposedModule {
                 }
                 final Context ctx = (Context) app;
                 reportActive(ctx, pkg);
-
-                new Handler(Looper.getMainLooper()).post(() -> {
-                    try {
-                        Toast.makeText(ctx, "MyTomato 已生效 · " + shortName(pkg),
-                                Toast.LENGTH_SHORT).show();
-                    } catch (Throwable ignored) {
-                    }
-                });
+                toastOnce(ctx, pkg);
             }
         });
+    }
+
+    /**
+     * 只在主进程提示，且每个包只提示一次（按版本号区分），
+     * 避免番茄畅听的 :player / :push 等子进程反复重启时一直弹。
+     */
+    private void toastOnce(final Context ctx, final String pkg) {
+        if (!pkg.equals(processName())) {
+            return;
+        }
+        final String flagKey = "toast_" + pkg;
+        try {
+            android.content.SharedPreferences sp =
+                    ctx.getSharedPreferences("tomato_cleaner_toast", Context.MODE_PRIVATE);
+            if (sp.getBoolean(flagKey, false)) {
+                return;
+            }
+            sp.edit().putBoolean(flagKey, true).apply();
+        } catch (Throwable ignored) {
+        }
+        new Handler(Looper.getMainLooper()).post(() -> {
+            try {
+                Toast.makeText(ctx, "MyTomato 已生效 · " + shortName(pkg),
+                        Toast.LENGTH_SHORT).show();
+            } catch (Throwable ignored) {
+            }
+        });
+    }
+
+
+    private String processName() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                return Application.getProcessName();
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Class<?> at = Class.forName("android.app.ActivityThread");
+            java.lang.reflect.Method m = at.getDeclaredMethod("getProcessName");
+            m.setAccessible(true);
+            Object v = m.invoke(null);
+            if (v instanceof String) {
+                return (String) v;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     private void reportActive(Context ctx, String pkg) {
