@@ -46,11 +46,17 @@ public class FanqieNovelHook {
     }
 
     public void start() {
-        hookBottomTabs();
-        hookBookstoreSubTabs();
-        hookFloatingBalls();
-        hookProfilePage();
-        XposedBridge.log(TAG + ": 所有 Hook 已挂载");
+        boolean tab = ModuleConfig.isEnabled("novel_tab");
+        boolean floating = ModuleConfig.isEnabled("novel_float");
+        if (tab) {
+            hookBottomTabs();
+            hookBookstoreSubTabs();
+            hookProfilePage();
+        }
+        if (floating) {
+            hookFloatingBalls();
+        }
+        XposedBridge.log(TAG + ": Hook 已挂载 | 精简tab=" + tab + " 去悬浮球=" + floating);
     }
 
     // ── 底部 tab：只保留白名单 ──────────────────────────────────

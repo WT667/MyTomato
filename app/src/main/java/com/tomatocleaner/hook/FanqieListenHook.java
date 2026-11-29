@@ -62,11 +62,17 @@ public class FanqieListenHook {
     }
 
     public void start() {
-        hookActivityBlocker();
-        hookTextViewAdFilter();
-        hookAdConfigGate();
-        scheduleVipPatch();
-        XposedBridge.log(TAG + ": 所有 Hook 已挂载");
+        boolean vip = ModuleConfig.isEnabled("listen_vip");
+        boolean ad = ModuleConfig.isEnabled("listen_ad");
+        if (ad) {
+            hookActivityBlocker();
+            hookTextViewAdFilter();
+            hookAdConfigGate();
+        }
+        if (vip) {
+            scheduleVipPatch();
+        }
+        XposedBridge.log(TAG + ": Hook 已挂载 | VIP免听=" + vip + " 去广告=" + ad);
     }
 
     // ── VIP Patch ──────────────────────────────────────────────

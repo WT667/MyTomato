@@ -34,9 +34,11 @@ public class HongguoHook {
     }
 
     public void start() {
-        hookBottomTabs();
-        hookFloatingBalls();
-        XposedBridge.log(TAG + ": 所有 Hook 已挂载");
+        boolean tab = ModuleConfig.isEnabled("hongguo_tab");
+        boolean floating = ModuleConfig.isEnabled("hongguo_float");
+        if (tab) hookBottomTabs();
+        if (floating) hookFloatingBalls();
+        XposedBridge.log(TAG + ": Hook 已挂载 | 精简tab=" + tab + " 去悬浮球=" + floating);
     }
 
     private void hookBottomTabs() {

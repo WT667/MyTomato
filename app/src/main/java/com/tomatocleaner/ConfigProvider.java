@@ -1,0 +1,60 @@
+package com.tomatocleaner;
+
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.net.Uri;
+
+/**
+ * 配置读取通道：Hook 进程（目标 App 的进程）通过 ContentResolver 查询本模块的开关状态。
+ *
+ * 为什么不用 XSharedPreferences：Android 11+ 的 SELinux 禁止目标 App 读取本模块私有目录，
+ * XSharedPreferences 拿到的永远是空值，这正是一堆模块「开关看起来能拨但不起作用」的原因。
+ * ContentProvider 是系统允许的跨进程通道，稳定可用。
+ */
+public class ConfigProvider extends ContentProvider {
+
+    public static final String AUTHORITY = "com.tomatocleaner.config";
+    public static final String PREFS = "tomato_cleaner_prefs";
+
+    @Override
+    public boolean onCreate() {
+        return true;
+    }
+
+    @Override
+    public Cursor query(Uri uri, String[] projection, String selection,
+                        String[] selectionArgs, String sortOrder) {
+        String key = uri.getQueryParameter("key");
+        Context ctx = getContext();
+        if (key == null || ctx == null) return null;
+
+        boolean enabled = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(key, true);
+        MatrixCursor cursor = new MatrixCursor(new String[]{"value"});
+        cursor.addRow(new Object[]{enabled ? 1 : 0});
+        return cursor;
+    }
+
+    @Override
+    public String getType(Uri uri) {
+        return null;
+    }
+
+    @Override
+    public Uri insert(Uri uri, ContentValues values) {
+        return null;
+    }
+
+    @Override
+    public int delete(Uri uri, String selection, String[] selectionArgs) {
+        return 0;
+    }
+
+    @Override
+    public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
+        return 0;
+    }
+}
