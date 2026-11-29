@@ -3,6 +3,9 @@ package com.tomatocleaner.hook;
 import android.app.Application;
 import android.content.Context;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 
 import com.tomatocleaner.api.XC_LoadPackage;
 import com.tomatocleaner.api.XC_MethodHook;
@@ -15,8 +18,10 @@ import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam;
 /**
  * 模块入口（libxposed API 102）。
  *
- * 现代模块由框架在作用域进程内实例化，onPackageReady 时宿主 ClassLoader 已就绪，
- * 直接在这里挂 Hook，比等 Application.onCreate 更早。
+ * onPackageReady 时宿主 ClassLoader 已就绪，直接在这里挂 Hook，
+ * 比等 Application.onCreate 更早。Application 创建后再做两件事：
+ *  1. 往模块 App 回写注入记录（首页显示用）；
+ *  2. 在目标 App 里弹一次提示，作为「真的注入进来了」的直观证据。
  */
 public class XposedEntry extends XposedModule {
 
@@ -32,6 +37,7 @@ public class XposedEntry extends XposedModule {
         }
 
         XposedBridge.attach(this);
+        XposedBridge.log("进入作用域进程 " + pkg);
 
         XC_LoadPackage.LoadPackageParam lpparam =
                 new XC_LoadPackage.LoadPackageParam(pkg, param.getClassLoader());
@@ -72,21 +78,48 @@ public class XposedEntry extends XposedModule {
         }
     }
 
-    /** Application 创建后把注入结果回写给模块 App，用于首页状态显示 */
     private void hookApplicationCreate(final String pkg) {
         XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 Object app = param.thisObject;
-                if (app instanceof Context) {
-                    try {
-                        ((Context) app).getContentResolver().call(
-                                Uri.parse("content://com.tomatocleaner.config"), "report", pkg, null);
-                    } catch (Throwable t) {
-                        XposedBridge.log("状态上报失败 " + t);
-                    }
+                if (!(app instanceof Context)) {
+                    return;
                 }
+                final Context ctx = (Context) app;
+                reportActive(ctx, pkg);
+
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    try {
+                        Toast.makeText(ctx, "MyTomato 已生效 · " + shortName(pkg),
+                                Toast.LENGTH_SHORT).show();
+                    } catch (Throwable ignored) {
+                    }
+                });
             }
         });
+    }
+
+    private void reportActive(Context ctx, String pkg) {
+        try {
+            ctx.getContentResolver().call(
+                    Uri.parse("content://com.tomatocleaner.config"), "report", pkg, null);
+            XposedBridge.log("状态已回写 " + pkg);
+        } catch (Throwable t) {
+            XposedBridge.log("状态回写失败 " + pkg + " -> " + t);
+        }
+    }
+
+    private String shortName(String pkg) {
+        switch (pkg) {
+            case "com.xs.fm":
+                return "番茄畅听";
+            case "com.dragon.read":
+                return "番茄免费小说";
+            case "com.phoenix.read":
+                return "红果短剧";
+            default:
+                return pkg;
+        }
     }
 }
