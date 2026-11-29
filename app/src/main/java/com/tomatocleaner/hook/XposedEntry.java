@@ -1,50 +1,55 @@
 package com.tomatocleaner.hook;
 
-import android.app.AndroidAppHelper;
 import android.app.Application;
+import android.content.Context;
 import android.net.Uri;
 
-import de.robv.android.xposed.IXposedHookLoadPackage;
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import com.tomatocleaner.api.XC_LoadPackage;
+import com.tomatocleaner.api.XC_MethodHook;
+import com.tomatocleaner.api.XposedBridge;
+import com.tomatocleaner.api.XposedHelpers;
+
+import io.github.libxposed.api.XposedModule;
+import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam;
 
 /**
- * 模块入口：按包名分发。
+ * 模块入口（libxposed API 102）。
  *
- * 挂载时机改为 Application.onCreate 之后，原因有两个：
- *  1. 此时 AndroidAppHelper.currentApplication() 才可用，才能走 ConfigProvider 读开关；
- *  2. 宿主业务还没开始跑，挂 hook 依然来得及。
+ * 现代模块由框架在作用域进程内实例化，onPackageReady 时宿主 ClassLoader 已就绪，
+ * 直接在这里挂 Hook，比等 Application.onCreate 更早。
  */
-public class XposedEntry implements IXposedHookLoadPackage {
+public class XposedEntry extends XposedModule {
 
-    private static final String TAG = "TomatoCleaner";
     private static final String[] TARGETS = {
             "com.xs.fm", "com.dragon.read", "com.phoenix.read"
     };
 
     @Override
-    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
-        if (!isTarget(lpparam.packageName)) return;
+    public void onPackageReady(PackageReadyParam param) {
+        String pkg = param.getPackageName();
+        if (!isTarget(pkg)) {
+            return;
+        }
 
-        XposedHelpers.findAndHookMethod(Application.class, "onCreate",
-                new XC_MethodHook() {
-                    @Override
-                    protected void afterHookedMethod(MethodHookParam param) {
-                        try {
-                            dispatch(lpparam);
-                        } catch (Throwable t) {
-                            XposedBridge.log(TAG + ": 初始化失败 " + t);
-                        }
-                    }
-                });
-        XposedBridge.log(TAG + ": 已等待 Application 创建 -> " + lpparam.packageName);
+        XposedBridge.attach(this);
+
+        XC_LoadPackage.LoadPackageParam lpparam =
+                new XC_LoadPackage.LoadPackageParam(pkg, param.getClassLoader());
+        try {
+            dispatch(lpparam);
+            XposedBridge.log("注入完成 " + pkg);
+        } catch (Throwable t) {
+            XposedBridge.log("注入失败 " + pkg, t);
+        }
+
+        hookApplicationCreate(pkg);
     }
 
     private boolean isTarget(String pkg) {
         for (String target : TARGETS) {
-            if (target.equals(pkg)) return true;
+            if (target.equals(pkg)) {
+                return true;
+            }
         }
         return false;
     }
@@ -52,37 +57,36 @@ public class XposedEntry implements IXposedHookLoadPackage {
     private void dispatch(XC_LoadPackage.LoadPackageParam lpparam) {
         switch (lpparam.packageName) {
             case "com.xs.fm":
-                XposedBridge.log(TAG + ": 注入番茄畅听");
                 new FanqieListenHook(lpparam).start();
                 break;
-
             case "com.dragon.read":
-                XposedBridge.log(TAG + ": 注入番茄免费小说");
                 new FanqieNovelHook(lpparam).start();
                 break;
-
             case "com.phoenix.read":
-                XposedBridge.log(TAG + ": 注入红果短剧");
                 new HongguoHook(lpparam).start();
                 new PlayerUiHook(lpparam).start();
                 new PlaybackDefaultsHook(lpparam.classLoader).start();
                 break;
-
             default:
                 break;
         }
-        reportActive(lpparam.packageName);
     }
 
-    /** 注入完成后向模块上报，让模块 App 能显示「已生效」 */
-    private void reportActive(String pkg) {
-        try {
-            Application app = AndroidAppHelper.currentApplication();
-            if (app == null) return;
-            app.getContentResolver().call(
-                    Uri.parse("content://com.tomatocleaner.config"), "report", pkg, null);
-        } catch (Throwable t) {
-            XposedBridge.log(TAG + ": 状态上报失败 " + t);
-        }
+    /** Application 创建后把注入结果回写给模块 App，用于首页状态显示 */
+    private void hookApplicationCreate(final String pkg) {
+        XposedHelpers.findAndHookMethod(Application.class, "onCreate", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                Object app = param.thisObject;
+                if (app instanceof Context) {
+                    try {
+                        ((Context) app).getContentResolver().call(
+                                Uri.parse("content://com.tomatocleaner.config"), "report", pkg, null);
+                    } catch (Throwable t) {
+                        XposedBridge.log("状态上报失败 " + t);
+                    }
+                }
+            }
+        });
     }
 }

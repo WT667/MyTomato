@@ -1,9 +1,9 @@
 package com.tomatocleaner.hook;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import com.tomatocleaner.api.XC_MethodHook;
+import com.tomatocleaner.api.XposedBridge;
+import com.tomatocleaner.api.XposedHelpers;
+import com.tomatocleaner.api.XC_LoadPackage;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;

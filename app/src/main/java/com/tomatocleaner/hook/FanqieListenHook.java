@@ -8,10 +8,10 @@ import android.widget.TextView;
 
 import java.lang.reflect.Field;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import com.tomatocleaner.api.XC_MethodHook;
+import com.tomatocleaner.api.XposedBridge;
+import com.tomatocleaner.api.XposedHelpers;
+import com.tomatocleaner.api.XC_LoadPackage;
 
 /**
  * 番茄畅听 (com.xs.fm) 净化 Hook。

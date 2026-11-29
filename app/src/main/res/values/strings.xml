@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">我的番茄</string>
-    <string name="module_description">番茄系 App 净化模块：去广告、去金币挂件、精简 tab</string>
+    <string name="module_description">番茄系三合一净化模块：VIP 免听、去广告、精简底部 tab、去悬浮球，红果短剧额外提供播放增强（沉浸清屏、默认画质与倍速）。
+幸福没有定义，满足即是真谛 —— by 梧桐鸭</string>
     <string name="app_tagline">番茄畅听 / 番茄小说 / 红果短剧 — 三合一净化</string>
 
     <string name="target_fanqie_listen">番茄畅听</string>

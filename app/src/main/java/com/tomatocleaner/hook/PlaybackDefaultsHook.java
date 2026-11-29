@@ -12,9 +12,9 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import com.tomatocleaner.api.XC_MethodHook;
+import com.tomatocleaner.api.XposedBridge;
+import com.tomatocleaner.api.XposedHelpers;
 
 /**
  * 播放默认值 v2（倍速 / 画质）。

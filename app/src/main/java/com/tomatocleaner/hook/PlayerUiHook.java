@@ -25,10 +25,10 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
-import de.robv.android.xposed.callbacks.XC_LoadPackage;
+import com.tomatocleaner.api.XC_MethodHook;
+import com.tomatocleaner.api.XposedBridge;
+import com.tomatocleaner.api.XposedHelpers;
+import com.tomatocleaner.api.XC_LoadPackage;
 
 /**
  * 红果播放页 UI 增强 v2。
