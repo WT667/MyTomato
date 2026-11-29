@@ -18,7 +18,7 @@
     <string name="feat_float_clean">去悬浮球</string>
     <string name="feat_float_clean_sub">金币挂件、增长条、发帖球屏蔽</string>
 
-    <string name="status_hint">在 LSPosed 中启用本模块并勾选作用域，然后强制停止目标 App 再打开</string>
+    <string name="status_hint">在 LSPosed 中启用本模块并勾选作用域；拨动开关后需强制停止目标 App 再打开，配置才会被读取</string>
     <string name="pkg_listen">com.xs.fm</string>
     <string name="pkg_novel">com.dragon.read</string>
     <string name="pkg_hongguo">com.phoenix.read</string>
