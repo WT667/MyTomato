@@ -1,59 +1,100 @@
 package com.tomatocleaner.ui;
 
-import android.app.ActivityManager;
-import android.app.AlertDialog;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.StatFs;
-import android.text.format.Formatter;
-import android.widget.ProgressBar;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.tomatocleaner.BuildConfig;
 import com.tomatocleaner.R;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
 
 /**
- * 首页：模块状态、设备信息、三个番茄系应用（固定启用）、版本信息。
+ * 首页：模块状态、陪伴文案（可点击切换）、三个番茄系应用（固定启用）、版本与构建时间。
  *
  * 功能开关已取消，模块整体由 LSPosed 启用/停用控制。
  */
 public class MainActivity extends AppCompatActivity {
 
+    private static final String RELEASES_URL = "https://github.com/WT667/MyTomato/releases";
+    private static final String UI_PREFS = "ui";
+    private static final String KEY_QUOTE_INDEX = "quote_index";
+    /** quotes 数组中「你陪着我的时候，我从没有羡慕过任何人」的位置 */
+    private static final int DEFAULT_QUOTE_INDEX = 26;
+
+    private int quoteIndex;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        ((android.widget.TextView) findViewById(R.id.tv_version))
-                .setText("当前版本 v" + myVersion());
 
+        ((TextView) findViewById(R.id.tv_version)).setText("当前版本 v" + myVersion());
+
+        String buildTime = BuildConfig.BUILD_TIME;
+        String buildDate = buildTime.length() >= 10 ? buildTime.substring(0, 10) : buildTime;
+        ((TextView) findViewById(R.id.tv_update_date)).setText("更新日期 " + buildDate);
+        ((TextView) findViewById(R.id.tv_build_time)).setText(buildTime);
+
+        bindQuote();
         refreshState();
         checkBridge();
-        findViewById(R.id.btn_check_update).setOnClickListener(v -> checkUpdate());
+        findViewById(R.id.btn_check_update).setOnClickListener(v -> openReleases());
     }
 
     private String myVersion() {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable t) {
-            return "1.3.5";
+            return "1.4.0";
         }
     }
 
-    // ---------------- 设备信息 -------------------------
+    // ---------------- 陪伴文案 -------------------------
+
+    private void bindQuote() {
+        final String[] quotes = getResources().getStringArray(R.array.quotes);
+        final TextView tv = findViewById(R.id.tv_quote);
+        if (quotes.length == 0) {
+            return;
+        }
+        quoteIndex = getSharedPreferences(UI_PREFS, MODE_PRIVATE)
+                .getInt(KEY_QUOTE_INDEX, DEFAULT_QUOTE_INDEX);
+        if (quoteIndex < 0 || quoteIndex >= quotes.length) {
+            quoteIndex = 0;
+        }
+        renderQuote(tv, quotes[quoteIndex]);
+
+        tv.setOnClickListener(v -> {
+            String[] all = getResources().getStringArray(R.array.quotes);
+            if (all.length == 0) {
+                return;
+            }
+            quoteIndex = (quoteIndex + 1) % all.length;
+            getSharedPreferences(UI_PREFS, MODE_PRIVATE)
+                    .edit().putInt(KEY_QUOTE_INDEX, quoteIndex).apply();
+            v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90)
+                    .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f)
+                            .setDuration(130).start())
+                    .start();
+            renderQuote((TextView) v, all[quoteIndex]);
+        });
+    }
+
+    private void renderQuote(TextView tv, String text) {
+        tv.setText(text);
+        // 长句自动降字号，避免卡片高度大幅跳动
+        tv.setTextSize(text.length() > 20 ? 15f : 17f);
+    }
 
     // ---------------- 注入状态 -------------------------
 
@@ -65,7 +106,7 @@ public class MainActivity extends AppCompatActivity {
         String last = readLastRecord();
         if (last == null) {
             title.setText("尚未检测到注入");
-            sub.setVisibility(android.view.View.VISIBLE);
+            sub.setVisibility(View.VISIBLE);
             sub.setText("在 LSPosed 启用本模块后，重新打开一次目标 App");
             icon.setText("!");
             icon.setTextColor(getColor(R.color.bg));
@@ -74,22 +115,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        String[] parts = last.split("\\|");
-        String name = targetName(parts.length > 0 ? parts[0] : "");
-        long time = 0L;
-        if (parts.length > 1) {
-            try {
-                time = Long.parseLong(parts[1]);
-            } catch (Throwable ignored) {
-                time = 0L;
-            }
-        }
-        String clock = new SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
-                .format(new Date(time == 0L ? System.currentTimeMillis() : time));
-        boolean fresh = time > 0 && System.currentTimeMillis() - time < 10 * 60 * 1000L;
-
         title.setText("模块已启用");
-        sub.setVisibility(android.view.View.GONE);
+        sub.setVisibility(View.GONE);
         icon.setText("✓");
         icon.setTextColor(getColor(R.color.bg));
         icon.setBackgroundTintList(
@@ -138,7 +165,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // ---------------- 自检 / 检查更新 -------------------------
+    // ---------------- 自检 / 更新入口 -------------------------
 
     private void checkBridge() {
         Cursor cursor = null;
@@ -159,64 +186,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void checkUpdate() {
-        Toast.makeText(this, "正在检查更新…", Toast.LENGTH_SHORT).show();
-        new Thread(() -> {
-            String tag = null;
-            try {
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
-                        new java.net.URL("https://api.github.com/repos/WT667/MyTomato/releases/latest")
-                                .openConnection();
-                conn.setConnectTimeout(8000);
-                conn.setReadTimeout(8000);
-                conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setRequestProperty("User-Agent", "MyTomato");
-                if (conn.getResponseCode() == 200) {
-                    StringBuilder sb = new StringBuilder();
-                    BufferedReader reader = new BufferedReader(
-                            new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        sb.append(line);
-                    }
-                    reader.close();
-                    tag = new org.json.JSONObject(sb.toString()).optString("tag_name", "");
-                }
-                conn.disconnect();
-            } catch (Throwable ignored) {
-                tag = null;
-            }
-            final String remote = tag;
-            runOnUiThread(() -> {
-                if (remote == null || remote.isEmpty()) {
-                    Toast.makeText(this, "检查失败，请确认网络可用", Toast.LENGTH_SHORT).show();
-                } else if (isNewer(remote, myVersion())) {
-                    Toast.makeText(this, "发现新版本 " + remote, Toast.LENGTH_LONG).show();
-                } else {
-                    Toast.makeText(this, "已是最新版本 v" + myVersion(), Toast.LENGTH_SHORT).show();
-                }
-            });
-        }).start();
-    }
-
-    private boolean isNewer(String remote, String local) {
-        String r = remote.replace("v", "").replace("V", "").trim();
-        String[] a = r.split("\\.");
-        String[] b = local.split("\\.");
-        int len = Math.max(a.length, b.length);
-        for (int i = 0; i < len; i++) {
-            int x = 0;
-            int y = 0;
-            try {
-                x = i < a.length ? Integer.parseInt(a[i].replaceAll("[^0-9]", "")) : 0;
-                y = i < b.length ? Integer.parseInt(b[i]) : 0;
-            } catch (Throwable ignored) {
-                return false;
-            }
-            if (x != y) {
-                return x > y;
-            }
+    private void openReleases() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL));
+            startActivity(intent);
+        } catch (Throwable t) {
+            Toast.makeText(this, "没有可用的浏览器，请手动访问 " + RELEASES_URL,
+                    Toast.LENGTH_LONG).show();
         }
-        return false;
     }
 }
