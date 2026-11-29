@@ -1,45 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 深色基底 -->
-    <color name="bg">#0E1114</color>
-    <color name="card">#16191E</color>
-    <color name="card_stroke">#23282F</color>
-    <color name="line">#1F242B</color>
-    <color name="soft_btn">#1A241E</color>
+    <!-- 浅色基底 -->
+    <color name="bg">#F4F6FC</color>
+    <color name="card">#FFFFFF</color>
+    <color name="card_stroke">#E8ECF4</color>
+    <color name="line">#E6EAF3</color>
+    <color name="soft_btn">#EEF0FF</color>
+    <color name="accent_dim">#EEF3FF</color>
 
     <!-- 文字 -->
-    <color name="text_primary">#E8EBEF</color>
-    <color name="text_secondary">#9AA3AE</color>
-    <color name="text_tertiary">#6C7683</color>
+    <color name="text_primary">#171923</color>
+    <color name="text_secondary">#6B7480</color>
+    <color name="text_tertiary">#969FAB</color>
 
-    <!-- 柔绿（主强调） -->
-    <color name="green">#5CC08A</color>
-    <color name="green_dim">#12211A</color>
-    <color name="green_stroke">#24362B</color>
-    <color name="green_text">#A9E3C3</color>
+    <!-- 蓝色强调 -->
+    <color name="accent">#3B7CF6</color>
+    <color name="accent_soft_text">#435C9B</color>
 
-    <!-- 番茄红（点缀） -->
+    <!-- 柔绿（状态勾） -->
+    <color name="green">#34B96F</color>
+    <color name="green_dim">#EAFAF1</color>
+    <color name="green_stroke">#C9EEDB</color>
+    <color name="green_text">#2F7D57</color>
+
+    <!-- 状态卡（浅粉） -->
+    <color name="status_bg">#FFE7E1</color>
+    <color name="status_stroke">#FFD3C9</color>
+
+    <!-- 番茄红 -->
     <color name="tomato">#E5534B</color>
-    <color name="tomato_dim">#241716</color>
-    <color name="warn_text">#E9A08F</color>
+    <color name="tomato_dim">#FFE9E6</color>
+    <color name="warn_text">#DE6A5C</color>
 
     <!-- 应用图标底色 -->
-    <color name="chip_novel">#2E231C</color>
-    <color name="chip_listen">#2B221D</color>
-    <color name="chip_hongguo">#2E1D1C</color>
+    <color name="chip_novel">#FFEFE3</color>
+    <color name="chip_listen">#FFE8DE</color>
+    <color name="chip_hongguo">#FFE4DE</color>
 
     <!-- 兼容旧引用 -->
-    <color name="page_bg">#0E1114</color>
-    <color name="card_bg">#16191E</color>
-    <color name="hint_bg">#16191E</color>
-    <color name="divider">#1F242B</color>
+    <color name="page_bg">#F4F6FC</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="hint_bg">#FFFFFF</color>
+    <color name="divider">#E6EAF3</color>
     <color name="brand">#E5534B</color>
-    <color name="brand_light">#E5534B</color>
+    <color name="brand_light">#FF8674</color>
     <color name="md_primary">#E5534B</color>
-    <color name="md_primary_container">#241716</color>
-    <color name="md_background">#0E1114</color>
-    <color name="icon_bg">#16191E</color>
-    <color name="hero_text_sub">#9AA3AE</color>
-    <color name="state_ok">#5CC08A</color>
-    <color name="state_warn">#E9A08F</color>
+    <color name="md_primary_container">#FFE9E6</color>
+    <color name="md_background">#FFFFFF</color>
+    <color name="icon_bg">#FFEFE3</color>
+    <color name="hero_text_sub">#6B7480</color>
+    <color name="state_ok">#34B96F</color>
+    <color name="state_warn">#DE6A5C</color>
 </resources>

@@ -63,10 +63,10 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/green_dim"
+            app:cardBackgroundColor="@color/status_bg"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/green_stroke"
+            app:strokeColor="@color/status_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -99,7 +99,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="模块状态"
-                        android:textColor="@color/green_text"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -119,7 +119,7 @@
                     android:layout_height="wrap_content"
                     android:padding="8dp"
                     android:text="详情"
-                    android:textColor="@color/green"
+                    android:textColor="@color/accent"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -286,7 +286,7 @@
                             android:max="100"
                             android:progress="0"
                             android:progressBackgroundTint="@color/line"
-                            android:progressTint="@color/green" />
+                            android:progressTint="@color/accent" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -376,7 +376,7 @@
                         android:paddingTop="9dp"
                         android:paddingBottom="9dp"
                         android:text="⚙  功能设置  ›"
-                        android:textColor="@color/green"
+                        android:textColor="@color/accent_soft_text"
                         android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -448,7 +448,7 @@
                         android:paddingTop="9dp"
                         android:paddingBottom="9dp"
                         android:text="⚙  功能设置  ›"
-                        android:textColor="@color/green"
+                        android:textColor="@color/accent_soft_text"
                         android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -519,7 +519,7 @@
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
                         android:text="⚙  功能设置"
-                        android:textColor="@color/green"
+                        android:textColor="@color/accent_soft_text"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -569,7 +569,7 @@
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:text="检查更新"
-                android:textColor="@color/green"
+                android:textColor="@color/accent"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
