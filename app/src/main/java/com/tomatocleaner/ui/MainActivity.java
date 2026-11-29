@@ -22,7 +22,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String PREFS = "tomato_cleaner_prefs";
 
     private SharedPreferences sp;
-    private android.os.Handler toastDebounce;
+    private final android.os.Handler toastDebounce =
+            new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,11 +92,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** 提示：配置改动只有目标 App 重启后才会被 Hook 读到 */
     private void hintReboot(boolean enabled) {
-        if (toastDebounce != null) {
-            toastDebounce.cancel();
-        } else {
-            toastDebounce = new android.os.Handler(android.os.Looper.getMainLooper());
-        }
+        toastDebounce.removeCallbacksAndMessages(null);
         toastDebounce.postDelayed(() -> Toast.makeText(this,
                 enabled ? "已保存 · 重启目标 App 后生效" : "已关闭 · 重启目标 App 后生效",
                 Toast.LENGTH_SHORT).show(), 600);
