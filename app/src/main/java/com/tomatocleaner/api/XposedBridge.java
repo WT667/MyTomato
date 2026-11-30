@@ -2,6 +2,7 @@ package com.tomatocleaner.api;
 
 import android.util.Log;
 
+import java.lang.reflect.Executable;
 import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -40,6 +41,10 @@ public final class XposedBridge {
         if (f != null) {
             f.log(Log.INFO, LOG_TAG, msg);
         }
+        try {
+            Log.d("TomatoCleaner", msg);
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void log(String msg, Throwable tr) {
@@ -65,6 +70,20 @@ public final class XposedBridge {
         hookAllMethods(XposedHelpers.findClass(className, classLoader), methodName, callback);
     }
 
+    public static void hookAllConstructors(Class<?> clazz, XC_MethodHook callback) {
+        if (clazz == null) {
+            return;
+        }
+        for (java.lang.reflect.Constructor<?> c : clazz.getDeclaredConstructors()) {
+            installExecutable(c, callback);
+        }
+    }
+
+    public static void hookAllConstructors(String className, ClassLoader classLoader,
+                                           XC_MethodHook callback) {
+        hookAllConstructors(XposedHelpers.findClass(className, classLoader), callback);
+    }
+
     /** 老 API 的 hookMethod：对单个方法挂钩。 */
     public static void hookMethod(Member member, XC_MethodHook callback) {
         if (member instanceof Method) {
@@ -73,6 +92,11 @@ public final class XposedBridge {
     }
 
     static void install(final Method method, final XC_MethodHook callback) {
+        installExecutable(method, callback);
+    }
+
+    /** 构造方法也能挂：libxposed 的 hook 接受 Executable。 */
+    static void installExecutable(final Executable method, final XC_MethodHook callback) {
         final XposedInterface f = sFramework;
         if (f == null) {
             return;
