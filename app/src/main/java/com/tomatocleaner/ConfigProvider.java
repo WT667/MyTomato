@@ -104,11 +104,11 @@ public class ConfigProvider extends ContentProvider {
                     it.remove();
                 }
             }
-            String line = pkg + "|" + System.currentTimeMillis();
+            String entry = pkg + "|" + System.currentTimeMillis();
             if (ver != null && !ver.trim().isEmpty()) {
-                line = line + "|" + ver.trim();
+                entry = entry + "|" + ver.trim();
             }
-            lines.add(line);
+            lines.add(entry);
             while (lines.size() > 8) lines.remove(0);
 
             BufferedWriter writer = new BufferedWriter(
