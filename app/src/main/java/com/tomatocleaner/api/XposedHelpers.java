@@ -10,6 +10,57 @@ public final class XposedHelpers {
     private XposedHelpers() {
     }
 
+    /** 找不到就返回 null，且不写日志（老 Xposed API 的语义）。 */
+    public static Class<?> findClassIfExists(String className, ClassLoader classLoader) {
+        try {
+            return Class.forName(className, false, classLoader);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** 老 API 的 callMethod：按名字 + 参数个数反射调用，失败返回 null。 */
+    public static Object callMethod(Object obj, String methodName, Object... args) {
+        if (obj == null || methodName == null) {
+            return null;
+        }
+        int count = args == null ? 0 : args.length;
+        Class<?> clazz = obj instanceof Class ? (Class<?>) obj : obj.getClass();
+        while (clazz != null) {
+            for (Method m : clazz.getDeclaredMethods()) {
+                if (!m.getName().equals(methodName) || m.getParameterCount() != count) {
+                    continue;
+                }
+                try {
+                    m.setAccessible(true);
+                    return m.invoke(obj instanceof Class ? null : obj, args);
+                } catch (Throwable ignored) {
+                }
+            }
+            clazz = clazz.getSuperclass();
+        }
+        return null;
+    }
+
+    /** 带参数类型列表的 callMethod。 */
+    public static Object callMethod(Object obj, String methodName, Class<?>[] parameterTypes,
+                                    Object... args) {
+        if (obj == null || methodName == null) {
+            return null;
+        }
+        Class<?> clazz = obj instanceof Class ? (Class<?>) obj : obj.getClass();
+        while (clazz != null) {
+            try {
+                Method m = clazz.getDeclaredMethod(methodName, parameterTypes);
+                m.setAccessible(true);
+                return m.invoke(obj instanceof Class ? null : obj, args);
+            } catch (Throwable ignored) {
+            }
+            clazz = clazz.getSuperclass();
+        }
+        return null;
+    }
+
     public static Class<?> findClass(String className, ClassLoader classLoader) {
         try {
             return Class.forName(className, false, classLoader);

@@ -2,6 +2,7 @@ package com.tomatocleaner.api;
 
 import android.util.Log;
 
+import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
@@ -25,6 +26,13 @@ public final class XposedBridge {
 
     public static XposedInterface framework() {
         return sFramework;
+    }
+
+    public static void log(Throwable t) {
+        XposedInterface f = sFramework;
+        if (f != null) {
+            f.log(Log.ERROR, LOG_TAG, "异常", t);
+        }
     }
 
     public static void log(String msg) {
@@ -55,6 +63,13 @@ public final class XposedBridge {
     public static void hookAllMethods(String className, ClassLoader classLoader,
                                        String methodName, XC_MethodHook callback) {
         hookAllMethods(XposedHelpers.findClass(className, classLoader), methodName, callback);
+    }
+
+    /** 老 API 的 hookMethod：对单个方法挂钩。 */
+    public static void hookMethod(Member member, XC_MethodHook callback) {
+        if (member instanceof Method) {
+            install((Method) member, callback);
+        }
     }
 
     static void install(final Method method, final XC_MethodHook callback) {

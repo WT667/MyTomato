@@ -12,6 +12,8 @@ import com.tomatocleaner.api.XC_MethodHook;
 import com.tomatocleaner.api.XposedBridge;
 import com.tomatocleaner.api.XposedHelpers;
 
+import com.tomatocleaner.hook.novel.NovelSuite;
+
 import io.github.libxposed.api.XposedModule;
 import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam;
 
@@ -66,7 +68,8 @@ public class XposedEntry extends XposedModule {
                 new FanqieListenHook(lpparam).start();
                 break;
             case "com.dragon.read":
-                new FanqieNovelHook(lpparam).start();
+                // 番茄小说改用 FQ-Module 净化套件（首页/书架/底栏/广告/弹窗/开屏全覆盖）
+                NovelSuite.install(lpparam.classLoader);
                 break;
             case "com.phoenix.read":
                 new HongguoHook(lpparam).start();
