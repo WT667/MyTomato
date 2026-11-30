@@ -75,14 +75,15 @@ public class ConfigProvider extends ContentProvider {
         if ("report".equals(method) && arg != null) {
             Context ctx = getContext();
             if (ctx != null) {
-                appendActive(ctx, arg);
+                String ver = extras == null ? null : extras.getString("ver");
+                appendActive(ctx, arg, ver);
                 result.putBoolean("ok", true);
             }
         }
         return result;
     }
 
-    private static void appendActive(Context ctx, String pkg) {
+    private static void appendActive(Context ctx, String pkg, String ver) {
         File file = new File(ctx.getFilesDir(), "active.log");
         List<String> lines = new ArrayList<>();
         try {
@@ -103,7 +104,11 @@ public class ConfigProvider extends ContentProvider {
                     it.remove();
                 }
             }
-            lines.add(pkg + "|" + System.currentTimeMillis());
+            String line = pkg + "|" + System.currentTimeMillis();
+            if (ver != null && !ver.trim().isEmpty()) {
+                line = line + "|" + ver.trim();
+            }
+            lines.add(line);
             while (lines.size() > 8) lines.remove(0);
 
             BufferedWriter writer = new BufferedWriter(

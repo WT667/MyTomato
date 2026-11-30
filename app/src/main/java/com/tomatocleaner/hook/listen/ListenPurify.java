@@ -4795,6 +4795,7 @@ public class ListenPurify {
      * 说明：只做"不让路 + TTS 静音"，不动 AudioPlayManager 状态机，避免正常播放被搞挂。
      */
     private void hookAudioAdManager() {
+        boolean audioHooked = false;
         for (String cn : expandVariants(new String[]{
                 "com.dragon.read.reader.speech.ad.AudioAdManager",
                 "com.dragon.read.reader.speech.ad.kmp.v2.AudioAdManager"})) {
@@ -4806,10 +4807,35 @@ public class ListenPurify {
                         try { param.setResult(Boolean.FALSE); } catch (Throwable ignored) {}
                     }
                 });
+                audioHooked = true;
                 XposedBridge.log("[" + TAG + "] ✅ 语音广告让路已禁用: " + cn);
             } catch (Throwable t) {
                 XposedBridge.log("[" + TAG + "] 语音广告拦截失败(" + cn + "): " + t);
             }
+        }
+        if (!audioHooked) {
+            // 候选名全落空：类名又被重新混淆了。按「业务包前缀 + 方法形状」把它找回来，
+            // 业务包 com.dragon.read.reader.speech.ad 不参与混淆，所以前缀不会变。
+            new Thread(() -> {
+                try {
+                    Thread.sleep(4000L); // 等宿主 dex 装载完再枚举
+                    Class<?> c = com.tomatocleaner.hook.Resolver.findInPackage(appCl,
+                            "com.dragon.read.reader.speech.ad",
+                            cls -> com.tomatocleaner.hook.Resolver.hasMethod(cls, "interceptStartPlay", 0));
+                    if (c == null) {
+                        XposedBridge.log("[" + TAG + "] ⚠️ 语音广告类按形状未命中（业务包已改）");
+                        return;
+                    }
+                    XposedHelpers.findAndHookMethod(c, "interceptStartPlay", new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam param) {
+                            try { param.setResult(Boolean.FALSE); } catch (Throwable ignored) {}
+                        }
+                    });
+                    XposedBridge.log("[" + TAG + "] ✅ 语音广告让路已禁用（形状兜底）: " + c.getName());
+                } catch (Throwable t) {
+                    XposedBridge.log("[" + TAG + "] 形状兜底失败: " + t);
+                }
+            }, "tomato-resolve-audio").start();
         }
         // v1.9.30：原来两个签名塞在同一个 try 里，第二个 speak(CharSequence,int,HashMap)
         // 在新系统上已被移除（Android 14+ 只剩 Bundle 版），findAndHookMethod 抛

@@ -106,11 +106,38 @@ public class MainActivity extends AppCompatActivity {
         }
 
         title.setText("模块已启用");
-        sub.setVisibility(View.GONE);
+        sub.setVisibility(View.VISIBLE);
+        sub.setText(describeRecord(last));
         icon.setText("✓");
         icon.setTextColor(getColor(R.color.bg));
         icon.setBackgroundTintList(
                 android.content.res.ColorStateList.valueOf(getColor(R.color.green)));
+    }
+
+    /** 把 active.log 的一行（pkg|时间戳|版本）转成「番茄畅听 6.8.0.32 · 12-01 10:11 完成注入」。 */
+    private String describeRecord(String record) {
+        if (record == null) {
+            return "";
+        }
+        String[] parts = record.split("\\|");
+        String pkg = parts.length > 0 ? parts[0] : record;
+        String ver = parts.length > 2 ? parts[2] : "";
+        long ts = 0L;
+        if (parts.length > 1) {
+            try {
+                ts = Long.parseLong(parts[1]);
+            } catch (Throwable ignored) {
+            }
+        }
+        String time = new java.text.SimpleDateFormat("MM-dd HH:mm",
+                java.util.Locale.getDefault())
+                .format(new java.util.Date(ts > 0 ? ts : System.currentTimeMillis()));
+        StringBuilder sb = new StringBuilder(targetName(pkg));
+        if (!ver.isEmpty()) {
+            sb.append(' ').append(ver);
+        }
+        sb.append(" · ").append(time).append(" 完成注入");
+        return sb.toString();
     }
 
     private String readLastRecord() {

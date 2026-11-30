@@ -148,11 +148,24 @@ public class XposedEntry extends XposedModule {
 
     private void reportActive(Context ctx, String pkg) {
         try {
+            android.os.Bundle extras = new android.os.Bundle();
+            extras.putString("ver", hostVersion(ctx, pkg));
             ctx.getContentResolver().call(
-                    Uri.parse("content://com.tomatocleaner.config"), "report", pkg, null);
-            XposedBridge.log("状态已回写 " + pkg);
+                    Uri.parse("content://com.tomatocleaner.config"), "report", pkg, extras);
+            XposedBridge.log("状态已回写 " + pkg + " " + extras.getString("ver"));
         } catch (Throwable t) {
             XposedBridge.log("状态回写失败 " + pkg + " -> " + t);
+        }
+    }
+
+    /** 宿主 App 自己的版本号（注入后就是目标进程，读它自己最准）。 */
+    private String hostVersion(Context ctx, String pkg) {
+        try {
+            android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(pkg, 0);
+            String name = pi.versionName == null ? "" : pi.versionName;
+            return name + " (" + pi.versionCode + ")";
+        } catch (Throwable t) {
+            return "";
         }
     }
 
